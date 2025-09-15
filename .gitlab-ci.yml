@@ -1,0 +1,14 @@
+pages:
+  stage: deploy
+  script:
+    - mkdir -p public
+    - cp index.html public/
+    - cp train.csv public/
+    # if you use a subfolder like data/train.csv:
+    # - mkdir -p public/data
+    # - cp data/train.csv public/data/
+  artifacts:
+    paths:
+      - public
+  only:
+    - main    # or your default branch

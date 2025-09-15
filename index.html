@@ -2,58 +2,56 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Titanic EDA — Modern Static Report</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" />
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Titanic EDA — GitLab Pages</title>
+
+<!-- libs via CDN -->
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
 <style>
 :root {
-  --bg: #0f1226;
-  --panel: #121633;
-  --panel-2: #0d1028;
-  --text: #e6e9f2;
-  --muted: #a5a7b6;
-  --accent: #7c9cff;
-  --accent-2: #00e5a8;
-  --card: rgba(255,255,255,0.06);
-  --glass: rgba(255,255,255,0.08);
+  --bg: #0f1226; --panel:#121633; --panel-2:#0d1028; --text:#e6e9f2; --muted:#a5a7b6;
+  --accent:#7c9cff; --accent-2:#00e5a8; --card:rgba(255,255,255,0.06); --glass:rgba(255,255,255,0.08);
   --shadow: 0 10px 30px rgba(0,0,0,.35);
 }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, sans-serif; }
-body { background: radial-gradient(1200px 700px at 15% -10%, #1b2156 0%, var(--bg) 60%), linear-gradient(180deg, #0b0e22, #0f1226); color: var(--text); min-height: 100vh; padding: 32px; }
-.container { max-width: 1200px; margin: 0 auto; }
-.header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom: 24px; }
-.brand { display:flex; align-items:center; gap:12px; }
-.brand-logo { width:42px; height:42px; border-radius:12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--shadow); }
-.title h1 { font-size: clamp(1.6rem, 2.5vw, 2.2rem); line-height:1.1; }
-.title p { color: var(--muted); margin-top: 6px; }
-.panel { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid rgba(255,255,255,0.06); border-radius: 18px; box-shadow: var(--shadow); padding: 20px; }
-.grid { display:grid; gap:16px; }
-.grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 900px) { .grid.cols-3 { grid-template-columns: 1fr; } .grid.cols-2 { grid-template-columns: 1fr; } }
-.stat { background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 16px 18px; transition: transform .25s ease, border-color .25s; }
-.stat:hover { transform: translateY(-4px); border-color: rgba(124,156,255,.35); }
-.stat .label { color: var(--muted); font-size: .9rem; }
-.stat .value { font-size: 1.8rem; font-weight: 700; margin-top: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.kpis { margin: 18px 0 6px; }
-.section-title { margin: 22px 0 10px; font-size: 1.2rem; color: #dfe3ff; display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.subtle { color: var(--muted); font-size: .95rem; }
-.card { background: var(--glass); border: 1px solid rgba(255,255,255,0.06); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
-.card h3 { font-size: 1.05rem; margin-bottom: 8px; }
-.chart-wrap { position: relative; height: 280px; }
-.pill { display:inline-flex; align-items:center; gap:8px; border-radius: 999px; background: rgba(124,156,255,.12); border:1px solid rgba(124,156,255,.25); padding: 8px 12px; }
-.badge { font-size: .85rem; color: var(--muted); }
-.controls { display:flex; gap:10px; align-items:center; }
-select, button { background: rgba(255,255,255,.06); color: var(--text); border:1px solid rgba(255,255,255,.18); padding:8px 10px; border-radius:10px; }
-button:hover { border-color: rgba(124,156,255,.5); }
-.footer { margin-top: 26px; color: var(--muted); font-size: .9rem; text-align:center; }
-hr.sep { border: none; height:1px; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.25), rgba(255,255,255,.06)); margin: 18px 0; }
-ul.findings { margin-left: 18px; margin-top: 8px; }
-ul.findings li { margin: 8px 0; }
-.highlight { display:grid; gap:12px; grid-template-columns: 1fr 1fr; }
-@media (max-width: 900px) { .highlight { grid-template-columns: 1fr; } }
-.highlight .big { font-size: 1.2rem; }
+[data-theme="light"]{
+  --bg:#f6f8ff; --panel:#ffffff; --panel-2:#f2f4ff; --text:#0f1226; --muted:#5b6279;
+  --card:#ffffff; --glass:#ffffff; --shadow:0 10px 24px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:radial-gradient(1200px 700px at 15% -10%,#1b2156 0%,var(--bg) 60%),linear-gradient(180deg,#0b0e22,var(--bg));color:var(--text);min-height:100vh;padding:32px;transition:.3s}
+.container{max-width:1200px;margin:0 auto}
+.header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:var(--shadow)}
+.title h1{font-size:clamp(1.6rem,2.5vw,2.2rem);line-height:1.1}
+.title p{color:var(--muted);margin-top:6px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid rgba(255,255,255,.06);border-radius:18px;box-shadow:var(--shadow);padding:20px}
+.grid{display:grid;gap:16px}
+.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:900px){.grid.cols-3,.grid.cols-2{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;transition:.25s}
+.stat:hover{transform:translateY(-4px);border-color:rgba(124,156,255,.35)}
+.stat .label{color:var(--muted);font-size:.9rem}
+.stat .value{font-size:1.8rem;font-weight:700;margin-top:4px;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpis{margin:18px 0 6px}
+.section-title{margin:22px 0 10px;font-size:1.2rem;color:#dfe3ff;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.subtle{color:var(--muted);font-size:.95rem}
+.card{background:var(--glass);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.card h3{font-size:1.05rem;margin-bottom:8px}
+.chart-wrap{position:relative;height:280px}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:rgba(124,156,255,.12);border:1px solid rgba(124,156,255,.25);padding:8px 12px}
+.badge{font-size:.85rem;color:var(--muted)}
+.controls{display:flex;gap:10px;align-items:center}
+select,button{background:rgba(255,255,255,.06);color:var(--text);border:1px solid rgba(255,255,255,.18);padding:8px 10px;border-radius:10px;cursor:pointer}
+button:hover{border-color:rgba(124,156,255,.5)}
+.toggle{display:flex;gap:8px;align-items:center}
+hr.sep{border:none;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.25),rgba(255,255,255,.06));margin:18px 0}
+.footer{margin-top:26px;color:var(--muted);font-size:.9rem;text-align:center}
+ul.findings{margin-left:18px;margin-top:8px}
+ul.findings li{margin:8px 0}
 </style>
 </head>
 <body>
@@ -62,8 +60,8 @@ ul.findings li { margin: 8px 0; }
       <div class="brand">
         <div class="brand-logo"></div>
         <div class="title">
-          <h1>Titanic — Exploratory Data Analysis</h1>
-          <p>Static, single-file report suitable for GitHub Pages. Charts powered by Chart.js.</p>
+          <h1>Titanic — EDA (Static, Client-Side)</h1>
+          <p class="subtle">Loads <code>train.csv</code> from this repo; renders charts in the browser.</p>
         </div>
       </div>
       <div class="controls">
@@ -73,20 +71,24 @@ ul.findings li { margin: 8px 0; }
           <option value="female">Females only</option>
           <option value="male">Males only</option>
         </select>
+        <div class="toggle">
+          <span class="badge">Theme:</span>
+          <button id="themeBtn">Toggle Light/Dark</button>
+        </div>
       </div>
     </div>
 
     <div class="panel">
       <div class="kpis grid cols-3">
-        <div class="stat"><div class="label">Total passengers</div><div class="value">891</div></div>
-        <div class="stat"><div class="label">Overall survival rate</div><div class="value">38.4%</div></div>
-        <div class="stat"><div class="label">Survivors</div><div class="value">342</div></div>
+        <div class="stat"><div class="label">Total passengers</div><div class="value" id="kpiTotal">—</div></div>
+        <div class="stat"><div class="label">Overall survival rate</div><div class="value" id="kpiRate">—</div></div>
+        <div class="stat"><div class="label">Survivors</div><div class="value" id="kpiSurvivors">—</div></div>
       </div>
       <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:8px;">
-        <span class="pill">Female survival: <strong>74.2%</strong></span>
-        <span class="pill">Male survival: <strong>18.9%</strong></span>
-        <span class="pill">Gender impact Δ: <strong>55.3%</strong></span>
-        <span class="pill">Class impact (1st vs 3rd) Δ: <strong>38.7%</strong></span>
+        <span class="pill">Female survival: <strong id="pillFemale">—</strong></span>
+        <span class="pill">Male survival: <strong id="pillMale">—</strong></span>
+        <span class="pill">Gender impact Δ: <strong id="pillGenderImpact">—</strong></span>
+        <span class="pill">Class impact (1st vs 3rd) Δ: <strong id="pillClassImpact">—</strong></span>
       </div>
     </div>
 
@@ -118,117 +120,227 @@ ul.findings li { margin: 8px 0; }
       </div>
     </div>
 
-    <hr class="sep" />
-
-    <div class="highlight">
-      <div class="card big">
-        <h3>Takeaways</h3>
-        <ul class="findings">
-          <li><strong>Gender</strong> is the strongest predictor: females: 74.2% vs males: 18.9%.</li>
-          <li><strong>Class</strong> matters: 1st-class survival exceeds 3rd-class by 38.7%.</li>
-          <li><strong>Age</strong>: children outperform elderly by 29.5%.</li>
-          <li><strong>Socioeconomics</strong> (fare, embarkation) align with survival disparities.</li>
-        </ul>
+    <div class="section-title"><strong>Distributions & Data Health</strong><span class="subtle">Understand skew & missingness</span></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Age distribution</h3>
+        <div class="chart-wrap"><canvas id="ageHist"></canvas></div>
       </div>
       <div class="card">
-        <h3>About this report</h3>
-        <p class="subtle">This is a single HTML file: no build tools, no backends. Drop it into a GitHub Pages repo and it just works.</p>
-        <p class="subtle" style="margin-top:8px;">Use the gender filter to update the class chart interactively.</p>
+        <h3>Fare distribution</h3>
+        <div class="chart-wrap"><canvas id="fareHist"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Missing values by column (%)</h3>
+        <div class="chart-wrap"><canvas id="missChart"></canvas></div>
       </div>
     </div>
 
-    <div class="footer">© Titanic EDA — generated automatically.</div>
+    <hr class="sep" />
+    <div class="footer">© Titanic EDA — GitLab Pages (client-side only)</div>
   </div>
 
 <script>
-// Embedded data from Python
-const DATA = {
-  classLabels: ["1st Class","2nd Class","3rd Class"],
-  classValues: [62.9,47.3,24.2],
-  classGender: {"male":[36.9,15.7,13.5],"female":[96.8,92.1,50.0],"all":[62.9,47.3,24.2]},
-  genderLabels: ["Female","Male"],
-  genderValues: [74.2,18.9],
-  ageLabels: ["Children (0-12)","Teens (13-19)","Adults (20-59)","Elderly (60+)","Unknown"],
-  ageValues: [59.0,41.5,38.3,29.5,NaN],
-  famLabels: ["0","1","2","3","4","5","6+"],
-  famValues: [30.4,55.2,57.6,72.4,33.3,0.0,0.0],
-  fareLabels: ["Lowest 25%","25-50%","50-75%","Highest 25%"],
-  fareValues: [22.3,34.2,43.5,56.5],
-  embLabels: ["Cherbourg","Queenstown","Southampton","Unknown"],
-  embValues: [55.4,39.0,33.7,NaN]
-};
+/* ====== CONFIG ====== */
+const CSV_PATH = 'train.csv'; // or 'data/train.csv' if you place it in /data
+/* ==================== */
 
-// Chart helpers
-const makeChart = (ctx, type, labels, data, title) => new Chart(ctx, {
-  type,
-  data: {
-    labels,
-    datasets: [{ 
-      label: title, 
-      data,
-      borderWidth: 2,
-      fill: type === 'line' ? false : true,
-      tension: 0.2
-    }]
-  },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      title: { display: true, text: title }
-    },
-    scales: (type === 'pie' || type === 'doughnut') ? {} : {
-      y: {
-        beginAtZero: true,
-        suggestedMax: 100,
-        ticks: { callback: (v) => v + '%' },
-        grid: { color: 'rgba(255,255,255,.08)' }
-      },
-      x: { grid: { color: 'rgba(255,255,255,.06)' } }
+const themeBtn = document.getElementById('themeBtn');
+const setTheme = (t) => document.documentElement.setAttribute('data-theme', t);
+const savedTheme = localStorage.getItem('theme') || 'dark';
+if (savedTheme === 'light') setTheme('light');
+themeBtn.addEventListener('click', () => {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const next = isLight ? 'dark' : 'light';
+  setTheme(next); localStorage.setItem('theme', next);
+});
+
+function pct(x){ return Math.round(x*1000)/10; }       // 1 decimal %
+function safeNum(x){ return isNaN(x) ? 0 : x; }
+function sum(arr){ return arr.reduce((a,b)=>a+safeNum(+b||0),0); }
+function mean(arr){ return arr.length ? sum(arr)/arr.length : 0; }
+function quantile(numbers, q){
+  const a = numbers.slice().sort((x,y)=>x-y);
+  if(!a.length) return NaN;
+  const pos = (a.length-1)*q;
+  const base = Math.floor(pos);
+  const rest = pos-base;
+  return a[base] + (a[base+1]-a[base])*(isNaN(rest)?0:rest || 0);
+}
+
+function bucketFare(fare, q25, q50, q75){
+  if (fare <= q25) return 'Lowest 25%';
+  if (fare <= q50) return '25-50%';
+  if (fare <= q75) return '50-75%';
+  return 'Highest 25%';
+}
+
+function ageGroup(a){
+  if (a === '' || a == null || isNaN(+a)) return 'Unknown';
+  const x = +a;
+  if (x < 13) return 'Children (0-12)';
+  if (x < 20) return 'Teens (13-19)';
+  if (x < 60) return 'Adults (20-59)';
+  return 'Elderly (60+)';
+}
+
+function familyBucket(x){
+  const v = +x || 0;
+  return v >= 6 ? '6+' : String(v);
+}
+
+function histCounts(vals, bins, min, max){
+  const h = new Array(bins).fill(0);
+  const step = (max-min)/bins;
+  vals.forEach(v=>{
+    if (isNaN(v)) return;
+    const x = Math.min(Math.max(v,min), max-1e-9);
+    const idx = Math.floor((x - min)/step);
+    h[idx] += 1;
+  });
+  const labels = [];
+  for(let i=0;i<bins;i++){
+    const a = Math.round(min + i*step);
+    const b = Math.round(min + (i+1)*step);
+    labels.push(`${a}-${b}`);
+  }
+  return {labels, counts:h};
+}
+
+function makeChart(ctx, type, labels, data, title){
+  return new Chart(ctx, {
+    type,
+    data: { labels, datasets: [{ label:title, data, borderWidth:2, fill:(type==='line'?false:true), tension:0.2 }] },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, title:{display:true,text:title}},
+      scales: (type==='pie'||type==='doughnut') ? {} : {
+        y:{ beginAtZero:true, ticks:{ callback:v=>v }, grid:{ color:'rgba(127,127,127,.15)'} },
+        x:{ grid:{ color:'rgba(127,127,127,.1)'} }
+      }
     }
-  }
-});
+  });
+}
 
-// Build charts
-const classCtx = document.getElementById('classChart').getContext('2d');
-let classChart = makeChart(classCtx, 'bar', DATA.classLabels, DATA.classValues, 'Survival rate by class (%)');
+// main
+(async function(){
+  const res = await fetch(CSV_PATH, {cache:'no-store'});
+  if(!res.ok){ throw new Error(`Failed to load ${CSV_PATH}: ${res.status}`); }
+  const csvText = await res.text();
 
-const genderCtx = document.getElementById('genderChart').getContext('2d');
-makeChart(genderCtx, 'bar', DATA.genderLabels, DATA.genderValues, 'Survival rate by gender (%)');
+  const parsed = Papa.parse(csvText, {header:true, dynamicTyping:true});
+  const rows = parsed.data.filter(r => r && Object.keys(r).length > 0);
 
-const ageCtx = document.getElementById('ageChart').getContext('2d');
-makeChart(ageCtx, 'bar', DATA.ageLabels, DATA.ageValues, 'Survival rate by age group (%)');
+  // Derived fields
+  rows.forEach(r=>{
+    r.FamilySize = (r.SibSp||0) + (r.Parch||0);
+    r.AgeGroup = ageGroup(r.Age);
+    r.EmbarkedLabel = ({'C':'Cherbourg','Q':'Queenstown','S':'Southampton'})[r.Embarked] || 'Unknown';
+  });
 
-const famCtx = document.getElementById('familyChart').getContext('2d');
-makeChart(famCtx, 'line', DATA.famLabels, DATA.famValues, 'Survival rate by family size (%)');
+  const total = rows.length;
+  const survivors = rows.filter(r=>r.Survived==1).length;
+  const overallRate = pct(survivors/Math.max(1,total));
 
-const fareCtx = document.getElementById('fareChart').getContext('2d');
-makeChart(fareCtx, 'bar', DATA.fareLabels, DATA.fareValues, 'Survival rate by fare quartiles (%)');
+  // KPIs
+  document.getElementById('kpiTotal').textContent = total;
+  document.getElementById('kpiSurvivors').textContent = survivors;
+  document.getElementById('kpiRate').textContent = `${overallRate}%`;
 
-const embCtx = document.getElementById('embarkChart').getContext('2d');
-new Chart(embCtx, {
-  type: 'pie',
-  data: {
-    labels: DATA.embLabels,
-    datasets: [{ data: DATA.embValues }]
-  },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { title: { display: true, text: 'Survival rate by embarkation port (%)' } }
-  }
-});
+  // Gender rates
+  const males = rows.filter(r=>r.Sex==='male');
+  const females = rows.filter(r=>r.Sex==='female');
+  const maleRate = pct(mean(males.map(r=>+r.Survived||0)));
+  const femaleRate = pct(mean(females.map(r=>+r.Survived||0)));
+  document.getElementById('pillFemale').textContent = `${femaleRate}%`;
+  document.getElementById('pillMale').textContent = `${maleRate}%`;
+  document.getElementById('pillGenderImpact').textContent = `${(femaleRate - maleRate).toFixed(1)}%`;
 
-// Gender filter -> updates class chart
-const filter = document.getElementById('classFilter');
-const classBadge = document.getElementById('classBadge');
-filter.addEventListener('change', (e) => {
-  const key = e.target.value;
-  classChart.data.datasets[0].data = DATA.classGender[key];
-  classChart.update();
-  classBadge.textContent = '(' + key.charAt(0).toUpperCase() + key.slice(1) + ')';
-});
+  // Class rates
+  const byClass = [1,2,3].map(c=>{
+    const g = rows.filter(r=>r.Pclass===c);
+    return pct(mean(g.map(r=>+r.Survived||0)));
+  });
+  const classLabels = ['1st Class','2nd Class','3rd Class'];
+  const classImpact = (byClass[0] - byClass[2]).toFixed(1);
+  document.getElementById('pillClassImpact').textContent = `${classImpact}%`;
+
+  // Class & gender (for filter)
+  const classByGender = {
+    all: byClass,
+    female: [1,2,3].map(c=>pct(mean(rows.filter(r=>r.Pclass===c && r.Sex==='female').map(r=>+r.Survived||0)))),
+    male:   [1,2,3].map(c=>pct(mean(rows.filter(r=>r.Pclass===c && r.Sex==='male').map(r=>+r.Survived||0)))),
+  };
+
+  // Age groups
+  const ageOrder = ['Children (0-12)','Teens (13-19)','Adults (20-59)','Elderly (60+)','Unknown'];
+  const ageRates = ageOrder.map(g=>{
+    const gRows = rows.filter(r=>r.AgeGroup===g);
+    return pct(mean(gRows.map(r=>+r.Survived||0)));
+  });
+
+  // Family size buckets
+  const famOrder = ['0','1','2','3','4','5','6+'];
+  const famRates = famOrder.map(b=>{
+    const gRows = rows.filter(r => (r.FamilySize>=6?'6+':String(r.FamilySize))===b );
+    return pct(mean(gRows.map(r=>+r.Survived||0)));
+  });
+
+  // Fare quartiles / buckets
+  const fares = rows.map(r=>+r.Fare).filter(v=>!isNaN(v));
+  const q25 = quantile(fares, .25), q50 = quantile(fares, .50), q75 = quantile(fares, .75);
+  rows.forEach(r => { r.FareBucket = bucketFare(+r.Fare||0, q25,q50,q75); });
+  const fareOrder = ['Lowest 25%','25-50%','50-75%','Highest 25%'];
+  const fareRates = fareOrder.map(b=>{
+    const gRows = rows.filter(r=>r.FareBucket===b);
+    return pct(mean(gRows.map(r=>+r.Survived||0)));
+  });
+
+  // Embarkation
+  const embOrder = ['Cherbourg','Queenstown','Southampton','Unknown'];
+  const embRates = embOrder.map(e=>{
+    const gRows = rows.filter(r=>r.EmbarkedLabel===e);
+    return pct(mean(gRows.map(r=>+r.Survived||0)));
+  });
+
+  // Distributions
+  const ages = rows.map(r=>+r.Age).filter(v=>!isNaN(v)).map(v=>Math.min(Math.max(v,0),80));
+  const faresClipped = fares.map(v=>Math.min(v, quantile(fares, .98)));
+  const ageHist = histCounts(ages, 12, 0, 80);
+  const fareMin = Math.min(...faresClipped), fareMax = Math.max(...faresClipped);
+  const fareHist = histCounts(faresClipped, 12, fareMin, fareMax);
+
+  // Missingness
+  const columns = Object.keys(rows[0] || {});
+  const missPct = columns.map(col=>{
+    const missing = rows.filter(r => r[col] === '' || r[col] == null || (typeof r[col]==='number' && isNaN(r[col]))).length;
+    return pct(missing / Math.max(1,total));
+  });
+
+  // Charts
+  let classChart = makeChart(document.getElementById('classChart').getContext('2d'), 'bar', classLabels, classByGender.all, 'Survival rate by class (%)');
+  makeChart(document.getElementById('genderChart').getContext('2d'), 'bar', ['Female','Male'], [femaleRate, maleRate], 'Survival rate by gender (%)');
+  makeChart(document.getElementById('ageChart').getContext('2d'), 'bar', ageOrder, ageRates, 'Survival rate by age group (%)');
+  makeChart(document.getElementById('familyChart').getContext('2d'), 'line', famOrder, famRates, 'Survival rate by family size (%)');
+  makeChart(document.getElementById('fareChart').getContext('2d'), 'bar', fareOrder, fareRates, 'Survival rate by fare quartiles (%)');
+  new Chart(document.getElementById('embarkChart').getContext('2d'), {
+    type:'pie', data:{ labels:embOrder, datasets:[{ data:embRates }]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ title:{ display:true, text:'Survival rate by embarkation port (%)' } } }
+  });
+  makeChart(document.getElementById('ageHist').getContext('2d'), 'bar', ageHist.labels, ageHist.counts, 'Age histogram');
+  makeChart(document.getElementById('fareHist').getContext('2d'), 'bar', fareHist.labels, fareHist.counts, 'Fare histogram');
+  makeChart(document.getElementById('missChart').getContext('2d'), 'bar', columns, missPct, 'Missingness by column (%)');
+
+  // Filter (gender) -> update class chart
+  const filter = document.getElementById('classFilter');
+  const classBadge = document.getElementById('classBadge');
+  filter.addEventListener('change', (e) => {
+    const key = e.target.value;
+    classChart.data.datasets[0].data = classByGender[key];
+    classChart.update();
+    classBadge.textContent = '(' + key.charAt(0).toUpperCase() + key.slice(1) + ')';
+  });
+})();
 </script>
 </body>
 </html>
