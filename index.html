@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Titanic EDA — Modern Static Report</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg: #0f1226;
+  --panel: #121633;
+  --panel-2: #0d1028;
+  --text: #e6e9f2;
+  --muted: #a5a7b6;
+  --accent: #7c9cff;
+  --accent-2: #00e5a8;
+  --card: rgba(255,255,255,0.06);
+  --glass: rgba(255,255,255,0.08);
+  --shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, sans-serif; }
+body { background: radial-gradient(1200px 700px at 15% -10%, #1b2156 0%, var(--bg) 60%), linear-gradient(180deg, #0b0e22, #0f1226); color: var(--text); min-height: 100vh; padding: 32px; }
+.container { max-width: 1200px; margin: 0 auto; }
+.header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom: 24px; }
+.brand { display:flex; align-items:center; gap:12px; }
+.brand-logo { width:42px; height:42px; border-radius:12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--shadow); }
+.title h1 { font-size: clamp(1.6rem, 2.5vw, 2.2rem); line-height:1.1; }
+.title p { color: var(--muted); margin-top: 6px; }
+.panel { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid rgba(255,255,255,0.06); border-radius: 18px; box-shadow: var(--shadow); padding: 20px; }
+.grid { display:grid; gap:16px; }
+.grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { .grid.cols-3 { grid-template-columns: 1fr; } .grid.cols-2 { grid-template-columns: 1fr; } }
+.stat { background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 16px 18px; transition: transform .25s ease, border-color .25s; }
+.stat:hover { transform: translateY(-4px); border-color: rgba(124,156,255,.35); }
+.stat .label { color: var(--muted); font-size: .9rem; }
+.stat .value { font-size: 1.8rem; font-weight: 700; margin-top: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kpis { margin: 18px 0 6px; }
+.section-title { margin: 22px 0 10px; font-size: 1.2rem; color: #dfe3ff; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.subtle { color: var(--muted); font-size: .95rem; }
+.card { background: var(--glass); border: 1px solid rgba(255,255,255,0.06); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
+.card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.chart-wrap { position: relative; height: 280px; }
+.pill { display:inline-flex; align-items:center; gap:8px; border-radius: 999px; background: rgba(124,156,255,.12); border:1px solid rgba(124,156,255,.25); padding: 8px 12px; }
+.badge { font-size: .85rem; color: var(--muted); }
+.controls { display:flex; gap:10px; align-items:center; }
+select, button { background: rgba(255,255,255,.06); color: var(--text); border:1px solid rgba(255,255,255,.18); padding:8px 10px; border-radius:10px; }
+button:hover { border-color: rgba(124,156,255,.5); }
+.footer { margin-top: 26px; color: var(--muted); font-size: .9rem; text-align:center; }
+hr.sep { border: none; height:1px; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.25), rgba(255,255,255,.06)); margin: 18px 0; }
+ul.findings { margin-left: 18px; margin-top: 8px; }
+ul.findings li { margin: 8px 0; }
+.highlight { display:grid; gap:12px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 900px) { .highlight { grid-template-columns: 1fr; } }
+.highlight .big { font-size: 1.2rem; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-logo"></div>
+        <div class="title">
+          <h1>Titanic — Exploratory Data Analysis</h1>
+          <p>Static, single-file report suitable for GitHub Pages. Charts powered by Chart.js.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="badge">Filter:</span>
+        <select id="classFilter">
+          <option value="all">All passengers</option>
+          <option value="female">Females only</option>
+          <option value="male">Males only</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="kpis grid cols-3">
+        <div class="stat"><div class="label">Total passengers</div><div class="value">891</div></div>
+        <div class="stat"><div class="label">Overall survival rate</div><div class="value">38.4%</div></div>
+        <div class="stat"><div class="label">Survivors</div><div class="value">342</div></div>
+      </div>
+      <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:8px;">
+        <span class="pill">Female survival: <strong>74.2%</strong></span>
+        <span class="pill">Male survival: <strong>18.9%</strong></span>
+        <span class="pill">Gender impact Δ: <strong>55.3%</strong></span>
+        <span class="pill">Class impact (1st vs 3rd) Δ: <strong>38.7%</strong></span>
+      </div>
+    </div>
+
+    <div class="section-title"><strong>Key Drivers</strong><span class="subtle">Hover bars/points for exact values</span></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Survival by Passenger Class <span class="badge" id="classBadge">(All)</span></h3>
+        <div class="chart-wrap"><canvas id="classChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Survival by Gender</h3>
+        <div class="chart-wrap"><canvas id="genderChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Survival by Age Group</h3>
+        <div class="chart-wrap"><canvas id="ageChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Survival vs Family Size</h3>
+        <div class="chart-wrap"><canvas id="familyChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Survival by Fare Quartile</h3>
+        <div class="chart-wrap"><canvas id="fareChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Survival by Embarkation Port</h3>
+        <div class="chart-wrap"><canvas id="embarkChart"></canvas></div>
+      </div>
+    </div>
+
+    <hr class="sep" />
+
+    <div class="highlight">
+      <div class="card big">
+        <h3>Takeaways</h3>
+        <ul class="findings">
+          <li><strong>Gender</strong> is the strongest predictor: females: 74.2% vs males: 18.9%.</li>
+          <li><strong>Class</strong> matters: 1st-class survival exceeds 3rd-class by 38.7%.</li>
+          <li><strong>Age</strong>: children outperform elderly by 29.5%.</li>
+          <li><strong>Socioeconomics</strong> (fare, embarkation) align with survival disparities.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>About this report</h3>
+        <p class="subtle">This is a single HTML file: no build tools, no backends. Drop it into a GitHub Pages repo and it just works.</p>
+        <p class="subtle" style="margin-top:8px;">Use the gender filter to update the class chart interactively.</p>
+      </div>
+    </div>
+
+    <div class="footer">© Titanic EDA — generated automatically.</div>
+  </div>
+
+<script>
+// Embedded data from Python
+const DATA = {
+  classLabels: ["1st Class","2nd Class","3rd Class"],
+  classValues: [62.9,47.3,24.2],
+  classGender: {"male":[36.9,15.7,13.5],"female":[96.8,92.1,50.0],"all":[62.9,47.3,24.2]},
+  genderLabels: ["Female","Male"],
+  genderValues: [74.2,18.9],
+  ageLabels: ["Children (0-12)","Teens (13-19)","Adults (20-59)","Elderly (60+)","Unknown"],
+  ageValues: [59.0,41.5,38.3,29.5,NaN],
+  famLabels: ["0","1","2","3","4","5","6+"],
+  famValues: [30.4,55.2,57.6,72.4,33.3,0.0,0.0],
+  fareLabels: ["Lowest 25%","25-50%","50-75%","Highest 25%"],
+  fareValues: [22.3,34.2,43.5,56.5],
+  embLabels: ["Cherbourg","Queenstown","Southampton","Unknown"],
+  embValues: [55.4,39.0,33.7,NaN]
+};
+
+// Chart helpers
+const makeChart = (ctx, type, labels, data, title) => new Chart(ctx, {
+  type,
+  data: {
+    labels,
+    datasets: [{ 
+      label: title, 
+      data,
+      borderWidth: 2,
+      fill: type === 'line' ? false : true,
+      tension: 0.2
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      title: { display: true, text: title }
+    },
+    scales: (type === 'pie' || type === 'doughnut') ? {} : {
+      y: {
+        beginAtZero: true,
+        suggestedMax: 100,
+        ticks: { callback: (v) => v + '%' },
+        grid: { color: 'rgba(255,255,255,.08)' }
+      },
+      x: { grid: { color: 'rgba(255,255,255,.06)' } }
+    }
+  }
+});
+
+// Build charts
+const classCtx = document.getElementById('classChart').getContext('2d');
+let classChart = makeChart(classCtx, 'bar', DATA.classLabels, DATA.classValues, 'Survival rate by class (%)');
+
+const genderCtx = document.getElementById('genderChart').getContext('2d');
+makeChart(genderCtx, 'bar', DATA.genderLabels, DATA.genderValues, 'Survival rate by gender (%)');
+
+const ageCtx = document.getElementById('ageChart').getContext('2d');
+makeChart(ageCtx, 'bar', DATA.ageLabels, DATA.ageValues, 'Survival rate by age group (%)');
+
+const famCtx = document.getElementById('familyChart').getContext('2d');
+makeChart(famCtx, 'line', DATA.famLabels, DATA.famValues, 'Survival rate by family size (%)');
+
+const fareCtx = document.getElementById('fareChart').getContext('2d');
+makeChart(fareCtx, 'bar', DATA.fareLabels, DATA.fareValues, 'Survival rate by fare quartiles (%)');
+
+const embCtx = document.getElementById('embarkChart').getContext('2d');
+new Chart(embCtx, {
+  type: 'pie',
+  data: {
+    labels: DATA.embLabels,
+    datasets: [{ data: DATA.embValues }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { title: { display: true, text: 'Survival rate by embarkation port (%)' } }
+  }
+});
+
+// Gender filter -> updates class chart
+const filter = document.getElementById('classFilter');
+const classBadge = document.getElementById('classBadge');
+filter.addEventListener('change', (e) => {
+  const key = e.target.value;
+  classChart.data.datasets[0].data = DATA.classGender[key];
+  classChart.update();
+  classBadge.textContent = '(' + key.charAt(0).toUpperCase() + key.slice(1) + ')';
+});
+</script>
+</body>
+</html>
