@@ -1,3 +1,4 @@
+// app.js
 // ======= Global state =======
 let trainData = null;
 let testData = null;
@@ -164,7 +165,7 @@ async function loadData() {
 }
 
 // ======= 2) Inspect =======
-function inspectData() {
+async function inspectData() {
   if (!trainData || !trainData.length) return alert('Load data first.');
   const preview = trainData.slice(0, 10);
   $('data-preview').innerHTML = '<h3>Data Preview (first 10 rows)</h3>';
@@ -181,28 +182,53 @@ function inspectData() {
     `<h4>Missing Values (%)</h4>` +
     `<ul>${missingList.map(m => `<li>${m.col}: ${m.pct}%</li>`).join('')}</ul>`;
 
-  // Charts with tfjs-vis
-  const bySex = {};
-  trainData.forEach(r => {
-    if (r.Sex != null && r[TARGET] != null) {
-      bySex[r.Sex] ??= { total: 0, survived: 0 };
-      bySex[r.Sex].total++;
-      if (r[TARGET] === 1) bySex[r.Sex].survived++;
-    }
-  });
-  const sexSeries = Object.entries(bySex).map(([sex, s]) => ({ x: sex, y: (100 * s.survived / s.total) || 0 }));
-  tfvis.render.barchart({ name: 'Survival Rate by Sex', tab: 'Charts' }, sexSeries, { xLabel: 'Sex', yLabel: 'Survival Rate (%)' });
+  // --- inside inspectData(), replace the two chart blocks ---
 
-  const byP = {};
-  trainData.forEach(r => {
-    if (r.Pclass != null && r[TARGET] != null) {
-      byP[r.Pclass] ??= { total: 0, survived: 0 };
-      byP[r.Pclass].total++;
-      if (r[TARGET] === 1) byP[r.Pclass].survived++;
+  // Survival by Sex
+  const bySex = {};
+  trainData.forEach(row => {
+    if (row.Sex != null && row[TARGET] != null) {
+      if (!bySex[row.Sex]) bySex[row.Sex] = { survived: 0, total: 0 };
+      bySex[row.Sex].total++;
+      if (row[TARGET] === 1) bySex[row.Sex].survived++;
     }
   });
-  const pSeries = Object.entries(byP).map(([pc, s]) => ({ x: `Class ${pc}`, y: (100 * s.survived / s.total) || 0 }));
-  tfvis.render.barchart({ name: 'Survival Rate by Passenger Class', tab: 'Charts' }, pSeries, { xLabel: 'Passenger Class', yLabel: 'Survival Rate (%)' });
+
+  const sexSeries = Object.entries(bySex)
+    .map(([sex, s]) => {
+      const rate = s.total ? (100 * s.survived / s.total) : NaN;
+      return { index: sex, value: rate };
+    })
+    .filter(d => Number.isFinite(d.value)); // guard against NaN
+
+  await tfvis.render.barchart(
+    { name: 'Survival Rate by Sex', tab: 'Charts' },
+    sexSeries,
+    { xLabel: 'Sex', yLabel: 'Survival Rate (%)' }
+  );
+
+  // Survival by Pclass
+  const byPclass = {};
+  trainData.forEach(row => {
+    if (row.Pclass != null && row[TARGET] != null) {
+      if (!byPclass[row.Pclass]) byPclass[row.Pclass] = { survived: 0, total: 0 };
+      byPclass[row.Pclass].total++;
+      if (row[TARGET] === 1) byPclass[row.Pclass].survived++;
+    }
+  });
+
+  const pclassSeries = Object.entries(byPclass)
+    .map(([pc, s]) => {
+      const rate = s.total ? (100 * s.survived / s.total) : NaN;
+      return { index: `Class ${pc}`, value: rate };
+    })
+    .filter(d => Number.isFinite(d.value));
+
+  await tfvis.render.barchart(
+    { name: 'Survival Rate by Passenger Class', tab: 'Charts' },
+    pclassSeries,
+    { xLabel: 'Passenger Class', yLabel: 'Survival Rate (%)' }
+  );
 
   $('preprocess-btn').disabled = false;
 }
@@ -350,7 +376,7 @@ async function trainModel() {
   let bestValLoss = Number.POSITIVE_INFINITY;
   bestWeights = null;
 
-  const history = await model.fit(Xtrain, ytrain, {
+  await model.fit(Xtrain, ytrain, {
     epochs: 50,
     batchSize: 32,
     validationData: [Xval, yval],
@@ -369,8 +395,7 @@ async function trainModel() {
           // save weights to memory
           bestWeights = await model.getWeights().map(w => w.clone());
         } else if (epoch >= 5 && logs.val_loss > bestValLoss) {
-          // patience=5 (simple heuristic): if val_loss rising after at least 5 epochs and no improvement, stop early
-          // In a full implementation, track patience counter. Here we let it run full 50 for simplicity.
+          // patience hint (not enforced)
         }
       }
     }
